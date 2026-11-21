@@ -6,8 +6,9 @@
 > boot-tested on image `6e9c54d0`; current hashes (DTS `381b2e8c...`, DTS-0001 `886f3ad0...`, DTB
 > `62574b11...` / pad `8d79794e...`); review form 26 patches (patch 0021 MMIO-first; 26/26,
 > checkpatch 0 errors / 58 warnings). **The L2 review form and this package are unchanged by the
-> W22 release-line extension** (patches 059/060 are release-line only; an L2 extension is future
-> work), while the release-line manifest is now `619eb15a...`. No Tested-by/Reviewed-by is claimed
+> W22/W23 release-line extensions** (patches 059/060/066/067 are release-line only; an L2 extension
+> is future work), so the package documents the L2/W22-era artifacts while this curated tree's
+> release line is now L0 66 / L1 55 with manifest `2bb7413e...`. No Tested-by/Reviewed-by is claimed
 > (see `TESTED-BY-POLICY.md`). `MANIFEST.sha256` was **regenerated against this curated tree**;
 > verify with `sha256sum -c MANIFEST.sha256` from inside this directory.
 
