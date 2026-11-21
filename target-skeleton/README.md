@@ -1,29 +1,22 @@
 # Luofu / Cudy WR3000 v2.0 - OpenWrt target skeleton
 
-> **Curated copy (synced 2026-11-21, W22 native-forwarding release integration).** This status
-> page is reproduced from the project's lab notebook (`opensource` submodule `5a6d29d`, notebook
-> parent `8558465`). The target now builds the **W22 release line**: L0 **64** patch files
-> (001-060 + 062-065), **L1 53 release-line patches** (manifest sha256 `619eb15a...`), adding
-> patches **059** (PFE NAPT/flow-engine init, gate `luofu_switch.naptinit`, default on) and **060**
-> (PIE native exception-class delivery, retires `accepterr`). The canonical command line carries
-> `luofu_switch.naptinit=1` and **no** `cpu_mirror`/`accepterr`/`cpucopy` tokens; the CPU-copy
-> mirror patches 054-057 stay in the line as the documented fallback (`naptinit=0` + mirror
-> tokens). Bench-verified canonical image **50023446** (sha256 `50023446...`): 2 CPUs, native NAPT
-> init verified in dmesg, ping/SSH with no mirror, reboot determinism PASS and a **15-minute soak PASS 900/900 0% loss**; M1a was first proven
-> with proof image `5800c9ab`. **M1b-1 PASS**: native per-port CPU delivery on all four jacks
-> (eth0/port9 and eth1/port10 ping 200/200 + SSH, eth2/port11 baseline, eth3/port12 WAN
-> link/DHCP-frame delivery; ping N/A on the WAN zone). **W22 is release-line only - it is not in
-> the L2 upstream review form yet** (the 26-patch review form is unchanged). **M1b-3 LAN-to-LAN is proven in both directions on both tested LAN pairs** (eth2<->eth0 and
-> eth2<->eth1: broadcast + learned unicast through the software bridge; bridge FDB on the correct
-> ports; no hardware L2 offload required). **WAN L3 is also verified** (host DHCP server on the
-> leftmost jack: lease 192.168.50.115/24, default route via 192.168.50.1, ICMP both directions;
-> host ufw UDP 67/68 gotcha recorded) - **no bench items remain**. The **fallback-image test is
-> retired as untested-by-design** (source
-> option `naptinit=0` remains; known limitation). The
-> current DTS-purpose baseline remains `6e9c54d0`; the W22 image 50023446 is the current canonical
-> data-path image. Thermal stays unsupported, Wi-Fi unsupported on 6.18. Native-forwarding docs
-> and results are under `docs/incoming/lsw-forwarding/`; install/recovery lessons in
-> `docs/INSTALL-RECOVERY-LESSONS.md`. Absolute host paths were sanitized to `~`; no vendor binaries.
+> **Curated copy (synced 2026-11-22, W23 thermal + multi-port LAN close-out).** This status page
+> is reproduced from the project's lab notebook (`opensource` submodule `a0aa6b1`, notebook parent
+> `c0dbf70`). The release line is **L0 66 / L1 55 patches** (manifest sha256 `2bb7413e...`),
+> adding **W23 thermal** patches **066** (luofu_tvsensor: hwver-3/v1 read path, variant formulas,
+> vendor-order gated enable/trim, module gate `enable` default 0) and **067** (binding: 0x408 window
+> and vendor properties); the release DTS gains the thermal node properties. **The W23 DTS delta is
+> release-line only - DTS-0001 is intentionally not regenerated** (the L2 upstream review form stays
+> W22/W23-free; the validator reports the expected DTS-series difference). Bench: gate off -> ENODATA;
+> enable -> raw 0x25e = 59000 mC, registers match, no IRQ, load 63 C (image `5aeca548...`); canonical
+> image ships the gate default off. The **W22/M1b networking result stands**: native per-port CPU
+> delivery on all four jacks, LAN-to-LAN on eth2<->eth0 and eth2<->eth1, WAN L3 verified, 15-min soak
+> 900/900 0% loss, no mirror tokens. The full **CFE/switch reversal** lane is retained under
+> `docs/incoming/lsw-forwarding/cfe/`: **M2-A (hardware flow cache) is CLOSED** - the vendor never
+> populates the DDR flow cache; M2-B (table programming) remains documentation only, so W22/M1b stays
+> the release path (no hardware L2/VLAN offload needed). The Wi-Fi/thermal, vendor-userspace and
+> loader/recovery RE reports are retained under `docs/incoming/` (text-only; host paths/MACs
+> redacted). Install/recovery lessons: `docs/INSTALL-RECOVERY-LESSONS.md`. No vendor binaries are included.
 
 > **STATUS (2026-11-21): BENCH-VERIFIED 2-CPU BRING-UP - NOT A PUBLIC/FLASHABLE RELEASE.**
 >
@@ -707,7 +700,11 @@ is `patches-6.18/`:
 - `012` adds the thermal sensor: `drivers/thermal/luofu_tvsensor.c` (read-only, vendor v4
   conversion on `+0x24`, 6.18 of-thermal API) + YAML, with the DTS `cls0-thermal` zone using
   the vendor trips (115 C passive / 125 C critical, 3 C hysteresis, 1 s polling) and no
-  cooling map; threshold/IRQ/enable/trim registers are undecoded and unwritten. YAML
+  cooling map. **W23 (patches 066/067) supersedes the read path**: it turns out the vendor
+  DT enables the sensor and the real chip is the hwver-3/v1 variant - raw = `base+0x04[9:0]`,
+  mC = ((165*raw-20625)/797)*1000-40000, with the vendor gated enable/trim sequence, a 0x408
+  register window and a module gate (default off). Bench-proven 2026-11-22: gate off ->
+  ENODATA; enable -> 59 C idle / 63 C under 2-CPU load, registers match, no IRQ. YAML
   `Documentation/devicetree/bindings/thermal/hisilicon,luofu-tvsensor.yaml`.
 - `013` adds the DWC PCIe host controller draft: `drivers/pci/controller/dwc/pcie-luofu.c`
   (+ YAML) programs the two root complexes from the DT `ranges`/iATU data, with clocks,

@@ -1,27 +1,36 @@
 # Release notes / status - Cudy WR3000 v2.0 (HiSilicon luofu, board R116)
 
-> **Curated addendum (synced 2026-11-22; notebook parent `c38863f`, `opensource` `5cf46b5`).** W22 native
-> forwarding is bench-verified and **multi-port networking is complete on the bench**: canonical
-> image **`50023446`** boots with the driver NAPT/flow-engine init (no mirror tokens, 2 CPUs,
-> SSH/ping), a **15-minute soak PASSed 900/900 0% loss**, and it was re-installed with the corrected
-> **two-stage pair procedure** after a recovery (installer guard `f188360`). **M1b-1 PASS:** native
-> per-port CPU delivery on all four jacks - far-right `eth0`/port 9 (ping 200/200 + SSH),
-> second-from-right `eth1`/port 10 (200/200 + SSH), `eth2`/port 11 (baseline), leftmost `eth3`/port 12
-> WAN (link up 1000 Mbps). **M1b-3 LAN-to-LAN PASS on BOTH tested LAN pairs** (eth2<->eth0 and
-> eth2<->eth1) with a second host USB-Ethernet adapter: broadcast + learned unicast PASS in both
-> directions through the box's software bridge; bridge FDB shows the host MACs on the correct ports
-> (bench adapter on port 1/eth2; second adapter on port 3/eth0 and port 2/eth1 respectively). **No
-> hardware L2/VLAN offload is required.** **WAN L3 PASS:** with the second adapter on the leftmost
-> jack (eth3/WAN) and a host dnsmasq DHCP server on 192.168.50.1/24, the box obtained WAN lease
-> 192.168.50.115/24 (udhcpc select/lease), eth3 came up with a default route via 192.168.50.1, and
-> ICMP passed both ways (box->gateway 5/5, host->box 4/4). Gotcha recorded: a host `ufw INPUT DROP`
-> silently dropped the DHCP broadcasts until UDP 67/68 was allowed on the test interface.
-> **No bench items remain.** The **fallback-image test is retired as untested-by-design** (a build
-> cmdline-cache mistake invalidated it; the fallback remains a source option `naptinit=0` + mirror
-> tokens and is documented as a known limitation, no further cycles). The source release notes above
-> are the notebook's current text; this addendum records the parent-side bench details of
-> 2026-11-22. Retained evidence: `docs/incoming/lsw-forwarding/m1b/M1B-RESULTS.md` (host MACs
-> redacted for publication).
+> **Curated addendum (synced 2026-11-22; notebook parent `c0dbf70`, `opensource` `a0aa6b1`).** The notebook text above now
+> covers W22/M1b and **W23 thermal**; this addendum records the published state:
+>
+> - **Release line L0 66 / L1 55** (manifest sha256 `2bb7413e...`): W23 patches **066** (tvsensor
+>   hwver-3/v1 driver, gate `luofu_tvsensor.enable` default 0, read-only raw/regs sysfs, no IRQ) and
+>   **067** (binding 0x408 window + vendor properties). The release DTS gains the thermal properties -
+>   a **release-line-only delta; DTS-0001 is intentionally not regenerated** (L2 review form untouched;
+>   the validator reports the expected DTS-series difference).
+> - **W23 bench (image `5aeca548...`):** gate off -> raw 0, thermal zone ENODATA; enable -> raw
+>   `0x25e` = **59000 mC**, registers 0x00/0x04/0x08/0x400 match the decoded sequence, devmem
+>   cross-check matches, **no IRQ**, no warnings; 2-CPU load -> **63000 mC** with cool-down. The
+>   canonical image ships the gate **off** - the value is a bench-validated measurement, not a
+>   thermal policy.
+> - **W22/M1b networking (unchanged):** native per-port CPU delivery on all four jacks, LAN-to-LAN on
+>   eth2<->eth0 and eth2<->eth1 through the software bridge, WAN L3 verified (DHCP lease/default
+>   route/ICMP); 15-minute soak 900/900 0% loss; no CPU-copy mirror tokens. **M2-A hardware flow
+>   offload is CLOSED** - the stock CFE never populates the DDR flow cache (forwarded NAT populated
+>   only l3intf/nhp/tagact tables); M2-B remains documentation only, so W22/M1b remains the release
+>   path and no hardware L2/VLAN offload is required for the tested LAN forwarding.
+> - **Retained reversal lanes** (text-only, per-unit data redacted): `docs/incoming/wifi-thermal-re/`
+>   (Wi-Fi Hi5622V100 feasibility + the W23 thermal drafts/proof path), `docs/incoming/vendor-userspace/`
+>   (all-323-LuaQ decompile report; firmware-wide protocol constants only, no per-unit values),
+>   `docs/incoming/loader-re/` (boot chain, hboot1tag, FIT/hi_upgrade, RSA recovery gate) and
+>   `docs/incoming/lsw-forwarding/cfe/` (read-only stock CFE dumps, flow model, final M2 verdict).
+>   Wi-Fi on 6.18 remains unsupported (closed firmware/vendor userspace ABI); the vendor 5.10 hybrid
+>   remains the only Wi-Fi-capable system.
+> - Install/recovery: two-stage post-recovery pair rule and the hardened installer guard
+>   (`f188360`) as recorded in `docs/INSTALL-RECOVERY-LESSONS.md`; the fallback-image bench test stays
+>   retired as untested-by-design (source option `naptinit=0` + mirror tokens).
+> - History-purge item remains owner-only and open (`PUBLISH-READINESS.md` item 1 unchecked); the
+>   upstream submission package carries ZERO blockers but has not been sent.
 
 **Date:** 2026-11-21.  **Status: bench-verified 2-CPU baseline; NOT a public or
 flashable release.**  This page is the short release status for the target; the
@@ -100,7 +109,7 @@ patch series** (see `release-line/manifest.tsv` in the upstream directory).
 | DEVMEM / devmem diagnostic image | optional debugging aid; the canonical image carries it, it is not required for normal operation [V] |
 | board buttons/LEDs | six `oem:green:*` LEDs writable from userspace; `event0` = gpio-keys-polled (reset/WPS), active-low, 20 ms poll [V] |
 | watchdog | `watchdog0` exposed through sysfs (CONFIG_WATCHDOG_SYSFS); driver bind already verified [V] |
-| thermal | **unsupported on this board**: temperature register reads 0, vendor DT disables the sensor - not a release claim [U]/[X] |
+| thermal | **working via W23** (bench-proven): hwver-3/v1 path, gated enable; gate off ENODATA, enable -> 59 C idle / 63 C under load, registers verified, no IRQ [V bench] |
 | storage | FMC SPI-NAND + UBI rootfs mounted, 17 partitions [V] |
 | everything else | drivers compile/bind; behaviour not necessarily exercised on hardware - see TARGET-DESIGN.md [U] |
 
@@ -167,7 +176,7 @@ The 2-CPU baseline is the platform; the remaining work is feature bring-up and h
 | storage (FMC SPI-NAND + UBI) | [V] rootfs/overlay mounted, 17 partitions | exercise/verify NAND under load and the install path |
 | SSH / userspace / overlay | [V] working | install/upgrade path end-to-end (A/B): manual stock-mediated path verified repeatedly; the automated first-install tool is blocked because stock has no SSH/dropbear/opkg |
 | LEDs / buttons | [V] 6 oem:green:* LEDs visually confirmed lit; gpio-keys-polled RESET (KEY_RESTART) and WPS (KEY_WPS_BUTTON) presses captured; brightness writable | stock overlay board_id=3 map (GPIO 24/25/3/2/0/1 LEDs, 22/23 keys, active-low) |
-| thermal / watchdog / RTC | thermal ENODATA [X]; watchdog [V] sysfs timeout/identity/state visible (untested arm); RTC absent | debug the tvsensor read; one attended watchdog test with recovery armed |
+| thermal / watchdog / RTC | thermal [V] W23 bench-proven 59 C idle / 63 C load; watchdog [V] sysfs timeout/identity/state visible (untested arm); RTC absent | debug the tvsensor read; one attended watchdog test with recovery armed |
 | USB / PCIe / I2C / SPI | [U] drivers ported, devices unverified | inventory devices/buses, add board nodes, test per feature |
 | Wi-Fi (Hi5622) | [X] vendor driver only for 5.10 | feasibility/port plan first; do not promise support yet |
 | native switch forwarding | [I] documented workaround in use | independent LSW/PIE hardware-bridge project |
@@ -297,3 +306,7 @@ reboot reproduces it.  The CPU-copy mirror workaround is no longer needed for
 eth2; its patches (054-057) stay in the line as the documented fallback
 (naptinit=0 + mirror tokens).  Multi-port (per-port delivery, LAN-to-LAN) is the
 next experiment (M1b); it is not claimed here.
+
+## W23: thermal sensor fix (2026-11-22)
+
+The old driver read the wrong register/variant and never enabled the sensor, so the temperature always looked invalid.  W23 (patches 066/067) implements the vendor hwver-3/v1 path: raw = base+0x04[9:0], mC = ((165*raw-20625)/797)*1000-40000, the vendor enable/trim sequence, a 0x408 register window and a module gate (default off).  Bench: gate off -> ENODATA; enable -> raw 0x25e = 59000 mC, registers match, no IRQ, no warnings; CPU load moves it to 63 C with cooling afterwards.  The canonical image ships it with the gate default off.
