@@ -12,7 +12,11 @@
 > learned unicast both directions through the software bridge; no hardware L2 offload required).
 > **WAN L3 is also verified** (host DHCP server on eth3/WAN: lease 192.168.50.115/24, default route
 > via 192.168.50.1, ICMP both directions) - no bench items remain. The fallback-image test was
-> retired as untested-by-design (known limitation).
+> retired as untested-by-design (known limitation). The full **CFE/switch reversal** (retained under
+> `docs/incoming/lsw-forwarding/cfe/`) settled the hardware-offload question: **M2-A (NAPT hardware flow
+> cache) is CLOSED** - the vendor never populates the DDR flow cache even under forwarded NAT; **M2-B
+> (table programming) remains documentation only**. The software bridge/W22 path is therefore the
+> correct release path and no hardware L2/VLAN offload is required for the tested LAN forwarding.
 
 Status: 2026-11-21, after the 2-CPU / single-port bench baseline. Wired LAN works on
 the verified baseline through the documented CPU-copy workaround (mirror eth2 /

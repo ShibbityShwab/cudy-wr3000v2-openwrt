@@ -1,25 +1,17 @@
 # LSW native forwarding - plan and first artifacts (2026-11-21)
 
-> **Curated copy (synced 2026-11-21).** Retained native L2/VLAN forwarding lane - planning,
-> reviewed bench probes and read-only experiments. Recorded milestones: E0-a mirror-off (exception
-> path only), E0-b read-only stock-vs-ours capture, M1a probes (both NULL), the consistent-stock
-> procfs decode that found the IFC->NAPT unicast path, **M1a PROVEN** (proof image `5800c9ab`:
-> decoded NAPT-init replay + mirror off -> native port=11 deliveries, ping 200/200, SSH), and
-> **W22 release integration** (`w22/`: kernel patches 059/060 are now in the L1 release line, with
-> canonical cmdline `naptinit=1` and no mirror tokens; bench image `50023446`). `m1b/` holds the plan and the
-> **M1b-1 PASS results** (`m1b/M1B-RESULTS.md`: native per-port delivery on all four jacks with
-> the W22 image and no mirror - eth0/port9 and eth1/port10 ping 200/200 + SSH, eth2/port11
-> baseline, eth3/port12 WAN link/DHCP-frame delivery). **M1b-3 LAN-to-LAN PASS on both tested LAN pairs** (eth2<->eth0 and eth2<->eth1: broadcast +
-> learned unicast both directions through the software bridge; no hardware L2 offload required).
-> **WAN L3 validation PASS** (host DHCP server on the leftmost jack: lease 192.168.50.115/24,
-> default route, ICMP both directions; host ufw UDP 67/68 gotcha recorded) - no bench items remain.
-> The
-> **fallback-image test was retired as untested-by-design** (build cmdline-cache mistake; the
-> source option `naptinit=0` + mirror tokens remains as a documented known limitation).
-> Scripts here are bench instruments
-> requiring attended/recovery gating; the release copies of the W22 patches are under
-> `target-skeleton/`. The retained plan's host NIC MAC was redacted; nothing was executed by this
-> repository.
+> **Curated copy (synced 2026-11-22).** Retained native L2/VLAN forwarding lane - planning,
+> reviewed bench probes and read-only experiments. Milestones: E0-a/E0-b, M1a PROVEN (proof image
+> `5800c9ab`), **W22 release integration** (patches 059/060 in L1, canonical cmdline `naptinit=1`,
+> image `50023446`), **M1b complete** (native per-port delivery on all four jacks; LAN-to-LAN on both
+> tested pairs; WAN L3 verified; 15-min soak 900/900) and the **full CFE reversal** in `cfe/`:
+> read-only stock dumps decoded, flow-window geometry solved, stock/W22 state byte-identical, and the
+> **final M2 verdict - M2-A (hardware flow cache) CLOSED** (the vendor never populates the DDR flow
+> cache; forwarded NAT populated only l3intf/nhp/tagact tables) and **M2-B documentation only**. W22/M1b
+> remains the release path; no hardware L2/VLAN offload is needed for the tested LAN forwarding. The
+> on-box scripts are bench instruments requiring attended/recovery gating; the release copies of the
+> W22 patches are under `target-skeleton/`. The retained plan's host NIC MAC was redacted; nothing was
+> executed by this repository.
 
 Status: **planning + prototype artifacts only.** No register write is performed by anything here
 unless a human runs the write tool explicitly with the documented flags and an attended bench.
@@ -32,7 +24,9 @@ ping 200/200 and working SSH. Next: W22 (kernel-side NAPT init + PIE delivery, d
 integration in [w22/](w22/W22-DESIGN.md)) and M1b (per-port / LAN-to-LAN, [m1b/](m1b/M1B-PLAN.md)).
 See [E0A-ANALYSIS.md](E0A-ANALYSIS.md), [E0B-ANALYSIS.md](E0B-ANALYSIS.md), [E0B-RESULTS.md](E0B-RESULTS.md).
 The current hardware baseline is image c3ef2a50 (E0-b ran on the 6e9c54d0 family; the M1a proof
-image is 5800c9ab).
+image is 5800c9ab). A new full switch/CFE reversal phase is in [cfe/](cfe/README.md): a read-only
+stock carveout + MMIO table dump (dump request and collector ready) plus the static decode of the
+vendor CFE tables and an optional M2 offload design (not needed for the release line).
 
 This directory is the "native L2/VLAN forwarding" lane requested after the 2026-11-21
 multi-port decision gate ([../../MULTI-PORT-PLAN.md](../../MULTI-PORT-PLAN.md)): the CPU-copy
@@ -50,6 +44,7 @@ so multi-port LAN/WAN needs the switch's own forwarding / CPU-delivery path.
 | `m1a/napt-init/` | decoded NAPT/flow init replay: proposal, fail-closed on-box script, read-only observers and the proof record (proof-image/RESULT.md) - **M1a proven** | generated write script - on-box only with flags |
 | `w22/` | release integration: kernel-side W22 NAPT init and PIE exception-delivery patch drafts, design and release-line validation plan | patch drafts only; not yet in the release series |
 | `m1b/` | next hardware experiment: per-port native delivery and LAN-to-LAN test matrix, observations and rollback rules | none (plan) |
+| `cfe/` | full switch/CFE reversal: static model, stock CFE capture (mmap workaround) + our-image validation, flow-window geometry solved, stock/W22 byte-identical state, forwarded-phase vendor writes decoded (l3intf/nhp/tagact), NAPT flow cache unused on stock, final M2 verdict | read-only reads only |
 | `MINIMAL-EXPERIMENT.md` | the first experiment to run when the bench is available - **command-line changes and read-only captures only, zero register writes** | none |
 | `UNKNOWNS-AND-READS.md` | the [U] list with the exact attended reads/commands that would answer each item | none (read-only) |
 | `capture-runtime-state.sh` | run **on the box** (stock or our image): read-only register/proc/devmem capture into a directory, with the exact address list | read-only |
