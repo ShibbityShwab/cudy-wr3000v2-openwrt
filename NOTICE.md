@@ -18,8 +18,9 @@ stalled, U-Boot watchdog reset, stock fallback). It is not a firmware release an
 flashing/recovery guide: no install image is published, `platform_do_upgrade` has never run
 on a device, the intermediate host-only rebuilds (`001`-`023` and `001`-`026`) were never flashed
 or booted, and the image container keeps the
-`BOOT-VERIFIED RECIPE / NOT FLASHABLE-UNTIL-INSTALLED` marker. Thermal telemetry is unsupported
-on this board and Wi-Fi is unsupported on the 6.18 target. W22/ M1b-1 bench close-out: all four
+`BOOT-VERIFIED RECIPE / NOT FLASHABLE-UNTIL-INSTALLED` marker. Thermal telemetry is now
+implemented via the W23 release-line driver behind a default-off gate (bench-proven measurement,
+not a thermal policy) and Wi-Fi is unsupported on the 6.18 target. W22/M1b bench close-out: all four
 switch ports deliver natively to the CPU (no mirror), and LAN-to-LAN forwarding is proven in both
 directions on both tested LAN pairs (eth2<->eth0 and eth2<->eth1; software bridge, no hardware L2
 offload required). A **documentation-only upstream
@@ -33,29 +34,43 @@ native L2/VLAN hardware bridge; the eth2 single-port data path is now **native (
 CPU-copy mirror retained only as documented fallback. The devicetree final adopts all five
 **boot-tested deltas** - TWD level-high, MAC-nvmem removal, switch MMIO-first
 `reg`/`reg-names`, `cudy,wr3000-v2` first compatible and the final flashinfo compatible pair
-`"hisilicon,luofu-flashinfo", "hsan,flashinfo_reserved"` (image **`6e9c54d0`**; DTS sha256
-`381b2e8c...`, 681 lines; DTS-0001 `886f3ad0...`, 694 lines; DTB `62574b11...` / pad
-`8d79794e...`; previous DTS-purpose baselines `c3ef2a50`/`f6685b80`; original verified
-`7421bb7a`). **All documented upstream blockers are now closed (zero remain)** - the retained
+`"hisilicon,luofu-flashinfo", "hsan,flashinfo_reserved"` (image **`6e9c54d0`**; pre-W23 DTS sha256
+`381b2e8c...`, 681 lines; **current release DTS** also carries the W23 thermal properties: 693
+lines `3b8727f5...`, DTB **12,846 B `296b838d...`** (pad **12,848 B `37b58643...`**); DTS-0001
+`886f3ad0...`, 694 lines - intentionally not regenerated for the release-line-only W23 delta;
+previous DTS-purpose baselines `c3ef2a50`/`f6685b80`; original verified `7421bb7a`). **All documented upstream blockers are now closed (zero remain)** - the retained
 blocker documents are maintainer-facing RFC/review material. The review-form patch 0021 was
 reordered MMIO-first and the form re-run clean (26/26, checkpatch 0 errors / 58 warnings).
 
-**W22 native forwarding is now release-integrated**: the **release line is 53 patches** (L0 64
-files: 001-060 + 062-065; manifest sha256 `619eb15a...`), adding patches **059** (PFE
+**W22 native forwarding and W23 thermal are release-integrated**: the **release line is 55 patches**
+(L0 66 files: 001-060 + 062-067; manifest sha256 `2bb7413e...`), adding W22 patches **059** (PFE
 NAPT/flow-engine init, gate `luofu_switch.naptinit` default on) and **060** (PIE native
-exception-class delivery, retires `accepterr`). The canonical command line uses
+exception-class delivery, retires `accepterr`), and W23 patches **066** (tvsensor hwver-3/v1
+driver, gated enable/trim, module gate `luofu_tvsensor.enable` default 0) and **067** (binding 0x408
+window + vendor properties). The canonical command line uses
 `luofu_switch.naptinit=1` and carries no `cpu_mirror`/`accepterr`/`cpucopy` tokens; the CPU-copy
-mirror patches 054-057 remain in the line only as the documented fallback. **W22 is release-line
-only - it is not in the L2 upstream review form (unchanged, 26 patches)**. Bench: canonical image
+mirror patches 054-057 remain in the line only as the documented fallback. **W22/W23 are release-line
+only - they are not in the L2 upstream review form (unchanged, 26 patches)**. Bench: canonical image
 **`50023446`** boots with native eth2 CPU delivery (dmesg "W22: NAPT/flow engine initialized and
 verified", 2 CPUs, ping 200/200 0% loss, SSH, reboot determinism PASS); M1a was first proven with
 image `5800c9ab`. The **15-minute W22 soak PASSed 900/900 0% loss** and **M1b-1 PASSed**
 (native per-port CPU delivery on all four jacks) and **M1b-3 LAN-to-LAN PASSed on both tested LAN
 pairs** (eth2<->eth0, eth2<->eth1; software bridge, no hardware L2 offload). The
 fallback-image test was **retired as untested-by-design** (build cmdline-cache mistake; the source
-option `naptinit=0` + mirror tokens remains as a documented known limitation). The E0-a/E0-b
-experiments, M1a proof, W22 drafts, M1b plan/results are retained under `docs/incoming/lsw-forwarding/`, and the bench-verified
-**install/recovery lessons** are in `docs/INSTALL-RECOVERY-LESSONS.md`. The owner-only legacy
+option `naptinit=0` + mirror tokens remains as a documented known limitation). **W23 thermal is bench-proven**
+(image `5aeca548...`): gate off -> raw 0 and zone `ENODATA`; enable -> raw `0x25e` = **59000 mC**,
+registers exact, devmem cross-check matches, **no IRQ**; a 2-CPU load moved it to **63000 mC**. The
+release DTS gains the thermal node properties - **a release-line-only delta: DTS-0001 is
+intentionally not regenerated** (the L2 form stays W22/W23-free; the validator reports the expected
+DTS-series difference). The **CFE/switch reversal** (`docs/incoming/lsw-forwarding/cfe/`) settled the
+hardware-offload question: **M2-A (NAPT hardware flow cache) is CLOSED** - the stock vendor never
+populates the DDR flow cache; **M2-B is documentation only**, so W22/M1b remains the release path
+and no hardware L2/VLAN offload is needed for the tested LAN forwarding. The E0-a/E0-b experiments,
+M1a proof, W22 drafts, M1b plan/results and the full CFE record are retained under
+`docs/incoming/lsw-forwarding/`; the Wi-Fi/thermal, vendor-userspace and loader/recovery RE reports are
+retained under `docs/incoming/` (text-only; host paths/MACs redacted; firmware-wide protocol constants
+only, no per-unit values or private keys). The bench-verified **install/recovery lessons** are in
+`docs/INSTALL-RECOVERY-LESSONS.md`. The owner-only legacy
 history-purge runbook is prepared/dry-run validated **notebook-side** (not published here) and
 `PUBLISH-READINESS.md` item 1 remains unchecked - no history rewrite or push has run.
 
@@ -102,6 +117,14 @@ history-purge runbook is prepared/dry-run validated **notebook-side** (not publi
   and a print-only write planner. The on-box probe scripts are gated (attended + recovery-armed);
   nothing there was run by this repository. The plan's host NIC MAC was redacted.
 
+- The **retained reversal-lane reports** (text-only, each with a curated note): `docs/incoming/wifi-thermal-re/`
+  (Wi-Fi Hi5622V100 feasibility + the thermal correction that became W23),
+  `docs/incoming/vendor-userspace/` (all-323-LuaQ decompile report and findings),
+  `docs/incoming/loader-re/` (boot chain, hboot1tag, FIT/`hi_upgrade`, RSA recovery gate) and
+  `docs/incoming/lsw-forwarding/cfe/` (read-only stock CFE dumps, flow model, final M2 verdict).
+  No vendor binary/blob is included; per-unit identifiers are excluded/redacted; the userspace report
+  reproduces only firmware-wide protocol constants (no per-device credentials) and the loader report
+  contains vendor public-key material only.
 - The **bench-verified install/recovery lessons** (`docs/INSTALL-RECOVERY-LESSONS.md`): the
   telnet-installer end-to-end procedure (pair-b only, **active-pair flashes refused** - guard
   `f188360`; env-`bootflag`/`selector` agreement; the **two-stage post-recovery pair rule**;
@@ -110,19 +133,22 @@ history-purge runbook is prepared/dry-run validated **notebook-side** (not publi
   `bootflag` together with the selector cell; our image is pair-b-only; the broker channel only works
   on a consistent vendor pair; recovery is physical RESET-hold + TFTP). Bench record only - not a
   general install or recovery guide.
-- Our own kernel code (as patches): the 64 L0 patch files of the Linux 6.18 target stack
-  (`001-060` + `062-065`), of which the **53 include patches form the release line** (including
+- Our own kernel code (as patches): the 66 L0 patch files of the Linux 6.18 target stack
+  (`001-060` + `062-067`), of which the **55 include patches form the release line** (including
   the **W22 native-forwarding patches 059** NAPT/flow-engine init and **060** PIE native
-  exception-class delivery) and the 11 bench-only SMP diagnostics are excluded
+  exception-class delivery, and the **W23 thermal patches 066/067**) and the 11 bench-only SMP
+  diagnostics are excluded
   (`upstream/series-6.18/release-line/`); the **26-patch upstream review form** (`001-026`:
   19 merge-intent patches plus the seven fail-closed data-path drafts `020`-`026`, marked
   do-not-merge; patch 0021 reordered MMIO-first to match the boot-tested DTS, form rerun clean;
-  **W22 is release-line only and not in this form**); the board DTS with the loader hand-off contract,
-  the stock board_id=3 LED/keys nodes, the **conservative comment-only cleanup plus all five
-  boot-tested deltas** (DTS 681 lines `381b2e8c...`; hardware baseline image `6e9c54d0`) and the
-  DTS-0001 companion entry (`886f3ad0...`, 694 lines); and the schematic OpenWrt target/base-files
-  files. The release-line hashes for patches 054/056 were refreshed after the `dev_dbg` quieting
-  and the W22 release-line extension (manifest sha256 `619eb15a...`). The retained
+  **W22/W23 are release-line only and not in this form**); the board DTS with the loader hand-off
+  contract, the stock board_id=3 LED/keys nodes, the **conservative comment-only cleanup plus all
+  five boot-tested deltas and the W23 thermal properties** (current release DTS 693 lines
+  `3b8727f5...`; pre-W23 baseline image `6e9c54d0`) and the DTS-0001 companion entry
+  (`886f3ad0...`, 694 lines - intentionally not regenerated for the release-line-only W23 delta);
+  and the schematic OpenWrt target/base-files files. The release-line hashes for patches 054/056
+  were refreshed after the `dev_dbg` quieting and the W22/W23 extensions (manifest sha256
+  `2bb7413e...`). The retained
   [DTS cleanup record](upstream/series-6.18/07-dts-upstream-bindings.md) documents the boot
   regression of the superseded active cleanup, the boot-tested deltas, and the closed blocker
   list (zero remain).
@@ -177,8 +203,9 @@ and this repository does not claim they are.
 - The Wi-Fi stack (Hi5622V100) is vendor-binary only (a closed cfg80211 full-MAC driver, not
   mac80211) and its firmware is closed. No open, mainline or OpenWrt-6.18 Wi-Fi driver exists;
   Wi-Fi is **declared unsupported on the 6.18 target** and only the vendor 5.10 kernel stack is
-  Wi-Fi-capable. Thermal telemetry is likewise unsupported on this board (the temperature
-  register reads 0 and the vendor DT disables the sensor).
+  Wi-Fi-capable. Thermal telemetry is implemented by the W23 release-line driver behind a
+  default-off gate; the bench-validated 59000/63000 mC readings are a measurement, not a thermal
+  policy or a cooling guarantee.
 
 ## License split
 
@@ -212,7 +239,7 @@ HiSilicon.
   CPU-copy mirror workaround, SSH, persistent ubifs overlay, 15-minute soak with 0 failures,
   reboot persistence). The same-day board-feature phase ran images `7f270b8c` and
   **`7421bb7a` (known-good)** (six LEDs, `event0` gpio-keys-polled, `watchdog0` sysfs,
-  dmesg spam removed; thermal unsupported), then the automated stock-telnet install was verified
+  dmesg spam removed; thermal later fixed by W23), then the automated stock-telnet install was verified
   end-to-end (inactive pair only, active pair untouched, selector verified, 2-CPU image booted).
   The intermediate host-only full-series rebuilds (`001`-`023` and `001`-`026`) were not
   flashed and not booted, and no install image is published; the image container keeps the
@@ -244,6 +271,17 @@ HiSilicon.
   **WAN L3 is verified as well** (host DHCP server on eth3/WAN: lease 192.168.50.115/24, default
   route via 192.168.50.1, ICMP both directions; host ufw UDP 67/68 gotcha recorded) - **no bench
   items remain**. The fallback-image test is retired as untested-by-design (known limitation).
+- **W23 thermal is a validated measurement, not a policy claim.** The driver implements the vendor
+  hwver-3/v1 path behind a default-off module gate (`luofu_tvsensor.enable`); with the gate off the
+  zone returns `ENODATA`. With it on, the bench measured 59000 mC (raw `0x25e`) idle and
+  63000 mC under 2-CPU load, registers exact, no IRQ, no warnings (image `5aeca548...`). The canonical
+  image ships the gate off; no trip/cooling policy is claimed.
+- **The hardware flow-offload lane is closed (M2-A).** The read-only stock CFE/switch captures show
+  that even true forwarded LAN->WAN NAT traffic leaves all NAPT DDR flow arenas and counters empty;
+  the stock userspace never populates the CPU-visible flow cache, and the IFC action engine is
+  write-only/undecoded. M2-A is not implemented; M2-B is documented feasibility only. The
+  software-bridge/W22 path is the release path and needs no hardware L2/VLAN offload for the tested
+  LAN forwarding.
 - **The install/recovery record is bench evidence, not an instruction manual.** The published
   installer is fail-closed (pair-b only, env-`bootflag`/`selector` agreement enforced, read-backs,
   selector last) and is not a general install or recovery guide; recovery is physical RESET-hold

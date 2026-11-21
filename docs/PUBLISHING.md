@@ -93,6 +93,19 @@ material was sanitized, and how to verify the publication claims.
   pair rule were synced into `tools/` and `docs/INSTALL-RECOVERY-LESSONS.md`. The release line/submission
   are unchanged (53 patches/L0 64, manifest `619eb15a...`; curated submission MANIFEST still
   102/102) - see the fifteenth-sync section below.
+  The **sixteenth sync (2026-11-22)** moves it to the **W23 thermal / full-reversal state**:
+  `opensource` submodule `a0aa6b1` (notebook parent `c0dbf70`) - **W23 thermal** patches
+  **066** (tvsensor hwver-3/v1 driver, gated enable/trim, gate default 0) and **067** (binding 0x408
+  window + vendor properties) are release-line **L0 66 / L1 55** (manifest sha256 `2bb7413e...`),
+  bench-proven (gate off `ENODATA`; enable raw `0x25e` = 59000 mC idle, 63000 mC under load;
+  registers exact; no IRQ; image `5aeca548...`). The release DTS gains the thermal properties -
+  a **release-line-only delta: DTS-0001 is intentionally not regenerated**, so the validator reports
+  the expected DTS-series difference while PASSing 55/55. The four **reversal lanes' text-only
+  reports** were retained (`docs/incoming/wifi-thermal-re/`, `vendor-userspace/`, `loader-re/` and
+  `lsw-forwarding/cfe/`) and the **CFE reversal closed M2-A** (the stock vendor never populates the DDR
+  flow cache; M2-B is documentation only). The notebook's validation logs/sha256sums were stale in
+  this sync; the curated copy **regenerated the release-line logs (55/55) and the sha256sums
+  (93 entries)** against its own tree. See the sixteenth-sync section below.
 - This repository was created fresh: `git init`, curated copy, new initial commit(s). **No git
   history was copied from the source repositories**, so no object that ever existed there
   (including the ten vendor `.o` files that were removed from the old repository's HEAD on
@@ -145,12 +158,14 @@ material was sanitized, and how to verify the publication claims.
 | --- | --- |
 | `README.md` | showcase: hardware, honest status table, series summary, target/image and A/B path, safety/legal |
 | `docs/` (16 engineering documents plus the index and this policy) | the design, RE specifications, the measured read-only silicon inventory and its procedure, GPL request provenance, the consolidated reversal report, the trailer-format doc including the base-DTB alignment section, the multi-port plan (incl. the prepared probe image), and the validation records through the 2026-11-21 board-feature/quiet-image, DTS/install and submission-package follow-up passes |
-| `target-skeleton/` | the OpenWrt target, board DTS with the loader hand-off contract, **the stock board_id=3 LED/keys nodes and the conservative comment-only cleanup** (active content byte-identical to the known-good DTB), the 64 L0 patch files (001-060 + 062-065; the release line is the 53 include patches, including
-W22 patches 059 NAPT/flow-engine init and 060 PIE native exception-class delivery), image recipe (squashfs + empty dynamic `rootfs_data` overlay volume) **including the `Build/luofu-pad-dtb` base-DTB alignment step**, base-files (MAC provisioning, guarded LAN/WAN map, boot-pair recorder, heartbeat), tools (incl. `pad-dtb.py`) and mocked host tests — the actual deliverable. It also carries the **retained read-only device reports** under `docs/incoming/` (feature inventory + its 2026-11-21 update, Wi-Fi recon; curated notes explain superseded findings and the install/multi-port follow-ups) |
-| `upstream/series-6.18/` | the 26-patch review-form submission series (cover letter, per-patch commit messages, MAINTAINERS proposal, tree/order rationale, validation logs); patches `020`-`026` are carried as do-not-merge drafts. It now also carries the **release line** (`release-line/manifest.tsv`: **53 include** / 11 exclude, L0 64 files, manifest sha256 `619eb15a...`; W22 record in `05-release-line.md` section 7 and `04-validation.md` section 29), the **DTS-0001** DTS-series entry (`dts-series/`, sha256 `886f3ad0...`, unchanged by W22; `06-dts-series-dependency.md`) and the `tools/check-release-line.sh` validator (which also exercises the pad-dtb step) with `validation/release-line/` raw logs (host paths sanitized to `~` in this curated copy), plus `07-dts-upstream-bindings.md` (the DTS cleanup/hardware-regression record and the closed blocker list) |
+| `target-skeleton/` | the OpenWrt target, board DTS with the loader hand-off contract, **the stock board_id=3 LED/keys nodes and the conservative comment-only cleanup** (active content byte-identical to the known-good DTB), the 66 L0 patch files (001-060 + 062-067; the release line is the 55 include patches, including
+W22 patches 059 NAPT/flow-engine init and 060 PIE native exception-class delivery plus W23 patches
+066 tvsensor hwver-3/v1 driver and 067 binding 0x408 window/vendor properties), image recipe (squashfs + empty dynamic `rootfs_data` overlay volume) **including the `Build/luofu-pad-dtb` base-DTB alignment step**, base-files (MAC provisioning, guarded LAN/WAN map, boot-pair recorder, heartbeat), tools (incl. `pad-dtb.py`) and mocked host tests — the actual deliverable. It also carries the **retained read-only device reports** under `docs/incoming/` (feature inventory + its 2026-11-21 update, Wi-Fi recon; curated notes explain superseded findings and the install/multi-port follow-ups) |
+| `upstream/series-6.18/` | the 26-patch review-form submission series (cover letter, per-patch commit messages, MAINTAINERS proposal, tree/order rationale, validation logs); patches `020`-`026` are carried as do-not-merge drafts. It now also carries the **release line** (`release-line/manifest.tsv`: **55 include** / 11 exclude, L0 66 files, manifest sha256 `2bb7413e...`; W22/W23 records in `05-release-line.md` sections 7 and `04-validation.md` sections 29-30), the **DTS-0001** DTS-series entry (`dts-series/`, sha256 `886f3ad0...`, **intentionally unchanged by W23** because the thermal DTS delta is release-line only; `06-dts-series-dependency.md`) and the `tools/check-release-line.sh` validator (which also exercises the pad-dtb step) with `validation/release-line/` raw logs (host paths sanitized to `~` in this curated copy), plus `07-dts-upstream-bindings.md` (the DTS cleanup/hardware-regression record and the closed blocker list) |
 | `docs/incoming/upstream-blockers/` | **retained upstream review documents** - **ZERO remaining blockers**: the last (flashinfo loader hand-off binding) was boot-tested on image `6e9c54d0` and adopted; the retained files are maintainer-facing RFC/review material (driver/YAML items incl. the adopted in-series binding reorder, and the drafted reserved-memory binding). Text-only; not the release series, not applied; any new active delta needs its own hardware boot-test |
-| `docs/incoming/lsw-forwarding/` | **retained native L2/VLAN forwarding lane**: implementation plan, E0-a/E0-b analyses + results (negative mirror-off run; read-only stock-vs-ours captures that found the IFC->NAPT unicast path), the reviewed **M1a probes and proof** (`m1a/napt-init/proof-image/RESULT.md`; image `5800c9ab`), the **W22 release-integration drafts** (`w22/`; now release-line patches 059/060, canonical image `50023446`) and the **M1b plan + results** (`m1b/M1B-PLAN.md`, `m1b/M1B-RESULTS.md`: native per-port delivery on all four jacks; **LAN-to-LAN PASS both directions on eth2<->eth0 and eth2<->eth1** through the software bridge, no hardware L2 offload; **WAN L3 PASS** - host DHCP lease 192.168.50.115/24, default route, ICMP both ways), plus read-only capture/diff tools and a print-only write planner. The on-box probe scripts are gated (attended + recovery-armed); planning and bench records only - nothing was run by this repository; the host NIC MACs in the results were redacted to the documentation prefix |
-| `upstream/series-6.18/submission/` | the **documentation-only upstream submission package** (RFC form, dry run): package README/status/artifact checklist, one-page cover-email draft, explicit no-Tested-by policy and `MANIFEST.sha256`. Nothing has been sent; no transport/account/list subscription. It now reflects the final-delta adoption (**ZERO remaining blockers**; all five devicetree deltas and the flashinfo loader hand-off boot-tested) and the current artifact hashes (DTS `381b2e8c...`; DTS-0001 `886f3ad0...`; release-line manifest `1e00b568...`); the manifest is regenerated against this curated tree and verifies `sha256sum -c` (102/102) |
+| `docs/incoming/lsw-forwarding/` | **retained native L2/VLAN forwarding lane**: implementation plan, E0-a/E0-b analyses + results (negative mirror-off run; read-only stock-vs-ours captures that found the IFC->NAPT unicast path), the reviewed **M1a probes and proof** (`m1a/napt-init/proof-image/RESULT.md`; image `5800c9ab`), the **W22 release-integration drafts** (`w22/`; now release-line patches 059/060, canonical image `50023446`) the **M1b plan + results** (`m1b/M1B-PLAN.md`, `m1b/M1B-RESULTS.md`: native per-port delivery on all four jacks; **LAN-to-LAN PASS both directions on eth2<->eth0 and eth2<->eth1** through the software bridge, no hardware L2 offload; **WAN L3 PASS** - host DHCP lease 192.168.50.115/24, default route, ICMP both ways) and the **full stock-CFE reversal** (`cfe/`: read-only dump request/collector, host decoders, flow model, stock/W22 validation and the **final M2 verdict - M2-A CLOSED, M2-B documentation only**), plus read-only capture/diff tools and a print-only write planner. The on-box probe scripts are gated (attended + recovery-armed); planning and bench records only - nothing was run by this repository; the host NIC MACs in the results were redacted to the documentation prefix |
+| `docs/incoming/{wifi-thermal-re,vendor-userspace,loader-re}/` | **retained full-reversal lane reports** (text-only, each with a curated note): `wifi-thermal-re/` - Wi-Fi Hi5622V100 feasibility and the thermal correction that became W23; `vendor-userspace/` - all 323 LuaQ bytecode files decompiled (LuCI/RPC/auth, cmagent MQTT mesh, cmsd cloud, bdinfo, init chain, upgrade tooling + security-relevant findings); `loader-re/` - boot chain (esbc/U-Boot), `hboot1tag` header, vendor FIT/`hi_upgrade` container, RSA-2048/SHA-1 recovery gate (vendor public-key material only), `bootfip` handoff and stock verification paths. No vendor binary/blob is included; per-unit values and private keys are excluded; the userspace report reproduces only **firmware-wide protocol constants** required to understand the protocols; host paths/MACs were sanitized/redacted |
+| `upstream/series-6.18/submission/` | the **documentation-only upstream submission package** (RFC form, dry run): package README/status/artifact checklist, one-page cover-email draft, explicit no-Tested-by policy and `MANIFEST.sha256`. Nothing has been sent; no transport/account/list subscription. It reflects the **ZERO-blocker** L2 state; **the package is unchanged by the W22/W23 release-line extensions** (059/060/066/067 are release-line only, and the L2 form stays W22/W23-free), so its documented artifact hashes remain the L2/W22-era ones (DTS `381b2e8c...`; DTS-0001 `886f3ad0...`; DTB `62574b11...` / pad `8d79794e...`) while this curated tree's release line is now L0 66 / L1 55, manifest `2bb7413e...`. The manifest is regenerated against this curated tree and verifies `sha256sum -c` (102/102) |
 | `docs/incoming/multi-port-probe/` | retained **bench-only** multi-port source-port probe record: patch 066 (GPL-2.0-only kernel diff, not part of the release line) plus its README; the probe image `a91ebcf0` is documented in the multi-port plan. The experiment was run on 2026-11-21 and was **negative**; native L2/VLAN bridge required |
 | `tools/` | the verified bench **stock-telnet installer** (`stock-telnet-install.sh` + `telnet-exec.py`) and its `README.md`. Fail-closed, **pair-b only**, **refuses active-pair flashes** (stock running from rootfsb / env `bootflag=b`; guard `f188360`) and env/cell disagreement; published for evidence/reproducibility, not as a general install/recovery guide. Read-only inspect default; `--apply` needs `--attended --recovery-armed`. MIT SPDX headers in this repository (the source GPL header was re-applied as MIT per the license split) |
 | `docs/INSTALL-RECOVERY-LESSONS.md` | the **bench-verified install/recovery lessons** (telnet installer end-to-end PASS, pair-b-only rule, **active-pair flashes refused** - guard `f188360`, the **two-stage post-recovery pair rule**, env-`bootflag`/`selector` coupling, the mixed-pair diagnosis, physical recovery) - derived from the notebook's 2026-11-21/22 bench updates and its RUNBOOK. Bench-only record; explicitly **not** a general install or recovery guide |
@@ -813,6 +828,70 @@ Source pin: **`5cf46b5`**, the notebook's `opensource` submodule at the multi-po
   retained M1b results were redacted), no host paths (the release-line logs remain `~`-sanitized);
 - fresh clone of the pushed remote verified (hashes/series/manifest/artifacts match).
 
+## The sixteenth sync (2026-11-22): W23 thermal release-line fix and the full-reversal lane reports
+
+Source pin: **`a0aa6b1`**, the notebook's `opensource` submodule at the W23 thermal / full-reversal
+state (notebook parent `c0dbf70`). It is the current pin.
+
+| Path | Change |
+| --- | --- |
+| `target-skeleton/target/linux/hisilicon/patches-6.18/066-thermal-luofu-tvsensor-w23.patch` | **W23 patch 066** - tvsensor driver rewrite: vendor hwver-3/v1 read path (`base+0x04[9:0]`), formula `((165*raw-20625)/797)*1000-40000` mC, vendor-order gated enable/trim sequence, module gate `luofu_tvsensor.enable` default 0, read-only `raw`/`regs` sysfs, no IRQ handler; sha256 `c2a46975...` |
+| `target-skeleton/target/linux/hisilicon/patches-6.18/067-dt-bindings-thermal-luofu-tvsensor-w23.patch` | **W23 patch 067** - binding: **0x408** register window plus vendor properties (`hwver`, `trim`, `int-base-offset`, `addition-en`, `efuse-trim-en`); sha256 `197bb74a...` |
+| `target-skeleton/dts/luofu-r116.dts` | release DTS gains the thermal node properties (**693 lines**, sha256 `3b8727f5...`; DTB **12,846 B** `296b838d...` / pad **12,848 B** `37b58643...`). **This is a release-line-only DTS delta: DTS-0001 is intentionally not regenerated** (the L2 form stays W22/W23-free; the validator reports the expected DTS-series difference) |
+| `target-skeleton/RELEASE-NOTES.md`, `target-skeleton/README.md` | W23 thermal section and corrected capability rows; a curated addendum records the published W23/M2/networking state and the "measurement, not a policy" caveat |
+| `upstream/series-6.18/` | release line **L0 66 / L1 55** (manifest sha256 **`2bb7413e...`**); `00-cover-letter` row 18 (W23), `04-validation` section 30 (W23 host/bench record), `05-release-line` (L0/L1 counts, patch class counts, W23 section), `06-dts-series-dependency` (manifest sha) refreshed; `release-line/INCLUDED.txt` + manifest rows added. The notebook's validation logs were stale at this pin; the curated copy **re-ran the validator** (PASS 55/55, 152 file events, 3 offsets, 0 fuzz/rejects) and refreshed `validation/release-line/` and `validation/sha256sums.txt` (93 entries, `sha256sum -c` passes) |
+| `docs/incoming/wifi-thermal-re/` | **new retained lane report**: Wi-Fi Hi5622V100 feasibility (closed firmware/vendor userspace ABI; no 6.18 Wi-Fi path without vendor GPL source) and the thermal correction that produced W23 (+ W23 drafts/design/integration plan). The thermal findings are adopted; Wi-Fi remains unsupported |
+| `docs/incoming/vendor-userspace/` | **new retained lane report**: all **323 LuaQ bytecode files** decompiled; LuCI/RPC/auth, cmagent MQTT mesh, cmsd cloud, bdinfo/partition format, init chain, upgrade tooling and the security-relevant findings list. Firmware-wide protocol constants only; per-unit values (secret/hmac/fuuid/MACs) excluded; the private analysis rootfs path was sanitized to `~` |
+| `docs/incoming/loader-re/` | **new retained lane report**: boot chain (esbc -> U-Boot 2022.07), `hboot1tag` header, vendor recovery/sysupgrade container (FIT + `hi_upgrade`), RSA-2048/SHA-1 recovery gate (vendor public-key material only), `bootfip` handoff, selector semantics and stock verification paths + a host decode script; it explicitly does not provide a custom recovery route |
+| `docs/incoming/lsw-forwarding/cfe/` | **new retained CFE/switch reversal record**: exact read-only stock dump request/collector, host decoders, static flow model, our-image validation, stock dump/routed/forwarded phase analyses and the optional M2 design. **Final M2 verdict: M2-A CLOSED** (even true forwarded NAT leaves all NAPT DDR arenas/counters empty - the stock vendor never populates the DDR flow cache; slot/engine contract unvalidatable) and **M2-B documentation only** |
+| `upstream/series-6.18/submission/` | submission package content unchanged (the L2 form stays W22/W23-free); the curated `MANIFEST.sha256` was regenerated against this tree (13 entries changed due to the updated package docs) and verifies **102/102** |
+| `README.md`, `NOTICE.md`, `docs/README.md`, this page | W23 thermal, L0 66/L1 55, manifest `2bb7413e...`, validator 55/55, DTS/DTB/pad hashes, DTS-0001 intentional lag, the four retained reversal-lane reports, the **M2-A closed / M2-B documentation** verdict, and the bench close-out (thermal measurement not a policy; Wi-Fi unsupported) |
+
+### What this sync changes about the repository's honest status
+
+- **W23 thermal is release-integrated and bench-proven.** Image **`5aeca548...`** boots 6.18.60 on
+  2 CPUs with no Oops/BUG; the driver registers `hwver=3 enable=0`; with the gate off the thermal
+  zone returns `ENODATA`; with the gate on the raw value `0x25e` maps to **59000 mC**, registers
+  0x00/0x04/0x08/0x400 match the decoded sequence, the devmem cross-check matches, **no IRQ** is
+  registered and no warnings appear; a 2-CPU load moved it to **63000 mC** with cool-down. The
+  canonical image ships the gate **off** - a bench-validated measurement, not a thermal policy.
+- **Scope limit unchanged:** W22/W23 are **release-line only** - not in the L2 upstream review form
+  (still 26 patches); **DTS-0001 intentionally lags the W23 release DTS** (release-line-only delta).
+  The upstream submission package is unchanged in status: documentation-only dry run, **nothing
+  sent, no Tested-by**.
+- **The hardware-offload question is closed:** the read-only stock-CFE reversal shows the vendor
+  never populates the DDR NAPT flow cache even under true forwarded LAN->WAN NAT (only
+  l3intf/nhp/tagact tables are programmed). **M2-A is closed; M2-B remains documentation only.**
+  W22/M1b is the release path and needs no hardware L2/VLAN offload for the tested LAN forwarding.
+- **Full-reversal lane reports retained** (text-only): Wi-Fi/thermal, vendor userspace, loader/
+  recovery, and the CFE/switch lane. No vendor binaries/blobs; per-unit values and private keys
+  excluded; firmware-wide protocol constants documented; host paths/MACs redacted.
+- **Notebook vs curated artifact gap recorded:** at this pin the notebook's validator logs and
+  `sha256sums.txt` were stale and DTS-0001 was intentionally not regenerated; the curated copy
+  re-ran the validator and regenerated the logs/sums against its own tree (93 entries). This does
+  not change the release line or the source patches - it makes the published evidence consistent
+  with the published tree.
+- History-purge item remains owner-only and open (`PUBLISH-READINESS.md` item 1 unchecked; curated
+  repo unaffected). Data-path/networking and thermal bench work is complete for the tested scope;
+  Wi-Fi remains unsupported by design.
+
+### Checks run for this sync (2026-11-22, /home workdirs)
+
+- `tools/check-release-line.sh` - **PASS**: 55/55 include patches `patch(1)` RC=0 (152 file
+  events, 3 offset hunks, 0 fuzz, 0 rejects), strict `git apply` clean; target DTS compiles to DTB
+  **12,846 B sha256 `296b838d...`** (pad **12,848 B sha256 `37b58643...`**) with the loader hand-off
+  contract; DTS-0001 applies and compiles but (by design) differs from the W23 target DTS - the
+  validator reports that expected difference;
+- `gen-series.py --check` - **PASS** (26 review-form patches, no drift - the L2 form is unchanged);
+- `sha256sum -c validation/sha256sums.txt` - **93/93 OK** (26 review-form + 66 L0 patches + DTS-0001);
+- `sha256sum -c submission/MANIFEST.sha256` - **102/102 OK** (curated manifest; 13 entries changed for
+  curation);
+- mocked host tests: first-install **94/94**, factory-MAC **103/103**, MAC-nvmem **77/77**;
+- link checks clean (only the documented notebook-only links unresolved); repository hygiene:
+  zero binary objects in tree/history, no credentials/keys, no full MACs, no host paths in the new
+  reports (redacted/sanitized), no vendor binaries;
+- fresh clone of the pushed remote verified (hashes/series/manifest/artifacts match).
+
 ## What is excluded (and why)
 
 | Excluded | Reason |
@@ -921,7 +1000,15 @@ tree.
   `$HOME/staging-fi`), added the two-stage rule to `docs/INSTALL-RECOVERY-LESSONS.md`, and redacted
   the two full host MACs in the retained `m1b/M1B-RESULTS.md` to `02:00:00:xx:xx:xx`. Nothing in the release
   line or submission package changed, so the curated submission MANIFEST remains valid at
-  102/102 with the same curated hash.
+  102/102 with the same curated hash. The **sixteenth sync** synced the four reversal-lane reports
+  and W23; host paths and MACs in the new/text-updated reports were sanitized/redacted, and the
+  userspace report's firmware-wide protocol constants are kept only as the documented RE finding
+  (per-unit values/credentials excluded). Because the notebook's **validation logs and
+  sha256sums were stale** at this pin and its **DTS-0001 intentionally lags the W23 release DTS**,
+  the curated copy **re-ran the release-line validator and regenerated `validation/release-line/` logs plus
+  `validation/sha256sums.txt` (93 entries: 26 review-form + 66 L0 patches + DTS-0001)** against its own tree;
+  the submission manifest was regenerated again (13 entries changed due to the updated package
+  docs) and verifies 102/102.
 - **The multi-port probe patch 066** is kept verbatim from the notebook (a GPL-2.0-only kernel
   diff, our own code) with a curated README; it is not part of the release line, the review form
   or the submission package, and the prepared image `a91ebcf0` is a bench instrument only.
@@ -1021,7 +1108,13 @@ directions on both tested LAN pairs** (eth2<->eth0 and eth2<->eth1) through the 
 bridge - **no hardware L2/VLAN offload is required**; the W22 image passed a **15-minute soak PASS
 900/900 0% loss**, the two-stage post-recovery install rule is documented, and the **WAN L3 path is
 verified too** (host DHCP lease 192.168.50.115/24, default route via 192.168.50.1, ICMP both
-directions; host ufw UDP 67/68 gotcha recorded) - **no bench items remain**. The fallback-image
+directions; host ufw UDP 67/68 gotcha recorded) - **no bench items remain**. **W23 thermal is
+release-integrated and bench-proven** (patches 066/067: hwver-3/v1 driver, gated enable/trim, gate
+default off, 0x408 binding; image `5aeca548...` - gate off `ENODATA`, enable 59000 mC idle /
+63000 mC load, registers exact, no IRQ; the release DTS delta is release-line-only and DTS-0001
+intentionally lags it). The **CFE/switch reversal closed M2-A** (the stock vendor never populates
+the DDR flow cache; M2-B is documentation only), so no hardware L2/VLAN offload is needed for the
+tested LAN forwarding. The fallback-image
 test is retired as untested-by-design (known limitation). The **upstream submission package** is a documentation-only dry run
 - **nothing sent, no Tested-by** - and the **multi-port source-port experiment** (patch 066 /
 image `a91ebcf0`) was **negative** - the CPU-copy path cannot identify jacks, so multi-port

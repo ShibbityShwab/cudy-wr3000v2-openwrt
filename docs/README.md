@@ -1,39 +1,41 @@
 # Documentation index
 
 These documents are a curated snapshot of the lab notebook's engineering record at the
-**2026-11-22 multi-port LAN close-out** - source `opensource` submodule `fa36d9b`
-(notebook parent `210548b`; W22 release integration plus the M1b bench results): the **53-patch
-release line** (64 patch files: 001-060 + 062-065; the 11 bench-only SMP diagnostics are excluded)
-including the **W22 native-forwarding patches 059** (PFE NAPT/flow-engine init) and **060** (PIE
-native exception-class delivery; canonical cmdline `naptinit=1` with no mirror tokens; the
-CPU-copy mirror patches 054-057 remain only as the documented fallback), the **DTS-only loader
-hand-off SMP fix** plus the stock **board_id=3 LED/keys nodes**, the **conservative comment-only board-DTS
-cleanup plus all five boot-tested deltas** (TWD level-high, MAC-nvmem removal, switch MMIO-first
-order, cudy-first compatible, flashinfo compatible-first; DTS `381b2e8c...`; DTB `62574b11...` / pad `8d79794e...`;
-current DTS-purpose baseline image `6e9c54d0` and the **canonical W22 data-path image
-`50023446`** with the **M1a proof image `5800c9ab`**), the base-DTB **`pad-dtb` 8-byte alignment build step**, the
-re-generated **DTS-0001** (`886f3ad0...`, 694 lines), the verified automated
-**stock-telnet install path**, the **multi-port Ethernet limit and experiment plan** (with the
-bench-only probe patch 066 / image `a91ebcf0`, whose source-port experiment was run and was
-**negative** - CPU-copy completions carry no port identity; the W22 native path plus the software
-bridge now provide multi-port LAN forwarding without a hardware L2/VLAN offload (M1b-1/M1b-3 PASS),
-and the WAN L3 path is verified as well (host DHCP lease 192.168.50.115/24, default route, ICMP
-both ways; host ufw UDP 67/68 gotcha recorded), so **no bench items remain**), the
-**documentation-only upstream submission package** (zero remaining blockers),
-and the current baselines: **`50023446`** (canonical W22, native CPU delivery), `6e9c54d0` (current
-DTS-purpose; previous `c3ef2a50`; earlier f6685b80), and `974e6ca6`/`7f270b8c`/`7421bb7a` for the
-pre-W22 bring-up. The upstream review form stays at 26 patches (001-026) - **W22 is release-line only,
-not in the L2 form**. Bench close-out: **M1b-1 PASS** (native per-port CPU delivery on all four
-jacks), **M1b-3 LAN-to-LAN PASS on both tested LAN pairs** (eth2<->eth0 and eth2<->eth1; broadcast
-+ learned unicast both directions through the software bridge; **no hardware L2 offload
-required**) and a **15-minute soak PASS 900/900 0% loss**. The WAN L3 path is verified as well (host DHCP lease 192.168.50.115/24, default route, ICMP both
-ways), so **no bench items remain**; the fallback-image test is retired as untested-by-design (known
-limitation). The superseded
-aggressive DTS cleanup is recorded as a **hardware boot regression** (image `6f19c6d6`). The live
+**2026-11-22 W23 thermal / full-reversal sync** - source `opensource` submodule `a0aa6b1`
+(notebook parent `c0dbf70`; W23 thermal, the four reversal lanes and the M1b close-out): the
+**55-patch release line** (66 patch files: 001-060 + 062-067; the 11 bench-only SMP diagnostics are
+excluded) including **W22 native forwarding** (059/060; canonical cmdline `naptinit=1`, no mirror
+tokens; the CPU-copy mirror patches 054-057 remain only as the documented fallback) and **W23
+thermal** (066/067: hwver-3/v1 tvsensor driver behind a default-off gate, 0x408 binding window and
+release DTS thermal properties; **DTS-0001 is intentionally not regenerated** for this
+release-line-only DTS delta - the validator reports the expected DTS-series difference), the
+**DTS-only loader hand-off SMP fix** plus the stock **board_id=3 LED/keys nodes**, the
+**conservative comment-only board-DTS cleanup plus all five boot-tested deltas** (TWD level-high,
+MAC-nvmem removal, switch MMIO-first order, cudy-first compatible, flashinfo compatible pair;
+current release DTS `3b8727f5...`; DTB `296b838d...` / pad `37b58643...`; pre-W23 baseline
+`6e9c54d0`), the base-DTB **`pad-dtb` 8-byte alignment build step**, **DTS-0001**
+(`886f3ad0...`, pre-W23 node, intentionally unchanged), the verified automated **stock-telnet
+install path**, the **multi-port Ethernet limit and experiment plan** (bench-only probe patch 066 /
+image `a91ebcf0`; the W22 native path plus the software bridge proved multi-port LAN forwarding
+without a hardware L2/VLAN offload - M1b-1/M1b-3 PASS - and the WAN L3 path is verified), the
+**CFE/switch reversal** with the **final M2 verdict: M2-A (hardware flow cache) CLOSED, M2-B
+documentation only** (the vendor never populates the DDR flow cache), the **documentation-only
+upstream submission package** (zero remaining blockers), and the current baselines: **`5aeca548`**
+(W23 thermal bench image; gate off `ENODATA` / enable 59000 mC idle, 63000 mC under load),
+`50023446` (canonical W22 data path; M1a proof `5800c9ab`), `6e9c54d0` (pre-W23 DTS-purpose;
+previous `c3ef2a50`; earlier f6685b80) and `974e6ca6`/`7f270b8c`/`7421bb7a` for the pre-W22
+bring-up. The upstream review form stays at 26 patches (001-026) - **W22/W23 are release-line only,
+not in the L2 form**. The bench is also complete for networking: native per-port delivery on all
+four jacks, LAN-to-LAN on both tested LAN pairs, WAN L3 (DHCP lease/default route/ICMP) and a
+15-minute soak 900/900 0% loss. Retained text-only RE lane reports: `incoming/wifi-thermal-re/`
+(Wi-Fi feasibility + the thermal correction), `incoming/vendor-userspace/` (all-323-LuaQ
+decompile report), `incoming/loader-re/` (boot chain, hboot1tag, FIT/hi_upgrade, RSA recovery
+gate) and `incoming/lsw-forwarding/cfe/` (stock CFE dumps, flow model, M2 verdict). The
+superseded aggressive DTS cleanup is recorded as a **hardware boot regression** (image `6f19c6d6`). The live
 status of the work is the lab notebook's `STATUS.md`; the honest summary of what is host-validated
 and what the bench phases did - and did **not** - prove is in [`../README.md`](../README.md). Read
 [`PUBLISHING.md`](PUBLISHING.md) for the curation rules, the license split, the sanitization
-performed and the 2026-11-18/19/21 syncs.
+performed and the 2026-11-18/19/21/22 syncs.
 
 ## Documents
 
@@ -42,14 +44,19 @@ performed and the 2026-11-18/19/21 syncs.
 | [TARGET-DESIGN.md](TARGET-DESIGN.md) | the concrete target/DTS/image design: target layout, board DTS conversion, FIP/trailer/dual-slot/sysupgrade recipe, driver inventory and upstream distance, acceptance criteria, staged plan - with the 2026-11-21 release and board-feature updates, the mandatory loader hand-off DTS contract and the closed/partly-closed rows | design proposal (host-validated drafts + bench-verified target images; not accepted upstream) |
 | [TARGET-SKELETON.md](TARGET-SKELETON.md) | the target-skeleton index: what the schematic target, DTS, image recipe, tools and patch stack are; status and what remains [U]/TODO | index |
 | [ROADMAP-OPENWRT.md](ROADMAP-OPENWRT.md) | the phase plan and milestone history; the 2026-11-21 update closes the SMP milestone without claiming upstream progress; superseded sections are marked | phase plan / history |
-| [incoming/lsw-forwarding/](incoming/lsw-forwarding/) | retained native L2/VLAN forwarding lane: implementation plan, E0-a/E0-b analyses and results (negative mirror-off run; read-only stock-vs-ours captures that found the IFC->NAPT unicast path), the reviewed **M1a probes and proof** (`m1a/napt-init/proof-image/RESULT.md`; proof image `5800c9ab` - native port=11 deliveries, ping 200/200, SSH), the **W22 release-integration drafts** (`w22/`; now release-line patches 059/060, canonical image `50023446`) and the **M1b plan + results** (`m1b/M1B-PLAN.md`, `m1b/M1B-RESULTS.md`: native per-port delivery
+| [incoming/lsw-forwarding/](incoming/lsw-forwarding/) | retained native L2/VLAN forwarding lane: implementation plan, E0-a/E0-b analyses and results (negative mirror-off run; read-only stock-vs-ours captures that found the IFC->NAPT unicast path), the reviewed **M1a probes and proof** (`m1a/napt-init/proof-image/RESULT.md`; proof image `5800c9ab` - native port=11 deliveries, ping 200/200, SSH), the **W22 release-integration drafts** (`w22/`; now release-line patches 059/060, canonical image `50023446`), the **M1b plan + results** (`m1b/M1B-PLAN.md`, `m1b/M1B-RESULTS.md`: native per-port delivery
 on all four jacks; **LAN-to-LAN PASS on eth2<->eth0 and eth2<->eth1** through the software bridge,
-no hardware L2 offload), plus read-only capture/diff tools and a print-only write planner | bench
-records + gated instruments only; nothing executed by this repository; LAN forwarding complete on
-the tested ports and WAN L3 verified; no bench items remain |
+no hardware L2 offload; WAN L3 verified) and the **full stock-CFE reversal** (`cfe/`: read-only
+dump request/collector, host decoders, flow model, stock/W22 validation and the **final M2 verdict -
+M2-A CLOSED / M2-B documentation only**), plus read-only capture/diff tools and a print-only write
+planner | bench records + gated instruments only; nothing executed by this repository; LAN
+forwarding complete on the tested ports, WAN L3 verified; no bench items remain |
+| [incoming/wifi-thermal-re/](incoming/wifi-thermal-re/) | retained Wi-Fi + thermal RE report: Hi5622V100 feasibility, the "vendor DT disables the sensor" correction and the thermal fix that became W23 (drafts under `w23/`). **Wi-Fi remains unsupported on 6.18** (closed firmware/vendor ABI); the thermal findings are now release-line patches 066/067 | text-only RE report; no vendor binaries; per-unit data redacted |
+| [incoming/vendor-userspace/](incoming/vendor-userspace/) | retained vendor-userspace RE report: all **323 LuaQ bytecode files** decompiled; LuCI/RPC/auth, cmagent MQTT mesh, cmsd cloud, bdinfo format, init chain and upgrade tooling decoded + security-relevant findings | text-only; firmware-wide protocol constants only (no per-unit credentials); no vendor binaries |
+| [incoming/loader-re/](incoming/loader-re/) | retained loader/recovery/upgrade-format RE report: boot chain (esbc -> U-Boot), `hboot1tag` header, vendor FIT/`hi_upgrade` container, RSA-2048/SHA-1 recovery gate, `bootfip` handoff and stock verification paths; plus a host decode script | text-only; vendor public-key material only; no private keys/binaries; not a custom-recovery route |
 | [incoming/upstream-blockers/](incoming/upstream-blockers/) | **ZERO remaining upstream blockers** - the last (flashinfo loader hand-off binding) was closed by boot-tested image `6e9c54d0` with `compatible = "hisilicon,luofu-flashinfo", "hsan,flashinfo_reserved"`; for the record: the pre-clean active deltas (TWD, 6.18 MAC provisioning, switch MMIO-first, cudy-first) were closed on f6685b80/c3ef2a50. The retained files are maintainer-facing documentation/drafts for normal RFC review | not blocker tasks; text-only, not applied; any new active delta still needs its own boot-test |
 | [INSTALL-RECOVERY-LESSONS.md](INSTALL-RECOVERY-LESSONS.md) | bench-verified install/recovery lessons (telnet installer end-to-end PASS, pair-b-only rule, **active-pair flashes refused** - installer guard `f188360`, **two-stage post-recovery pair rule**, env-bootflag/cell coupling, mixed-pair diagnosis, physical recovery) **⚠ note** | bench-only record, not a general install or recovery guide |
-| [MULTI-PORT-PLAN.md](MULTI-PORT-PLAN.md) | the pre-W22 multi-port Ethernet limit and the source-port experiment (negative), the decision gate and the bench-only probe image `a91ebcf0` / patch 066; a curated note records that **W22 makes eth2 native** (no mirror tokens) and that **M1b-1/M1b-3 proved native per-port delivery on all four jacks and LAN-to-LAN on both tested LAN pairs** (software bridge, no hardware L2 offload) | experiment plan + prepared image; source-port experiment 2026-11-21: negative; W22 supersedes the mirror; LAN multi-port proven on the tested ports and WAN L3 verified; no bench items remain |
+| [MULTI-PORT-PLAN.md](MULTI-PORT-PLAN.md) | the pre-W22 multi-port Ethernet limit and the source-port experiment (negative), the decision gate and the bench-only probe image `a91ebcf0` / patch 066; a curated note records that **W22 makes eth2 native** (no mirror tokens) and that **M1b-1/M1b-3 proved native per-port delivery on all four jacks and LAN-to-LAN on both tested LAN pairs** (software bridge, no hardware L2 offload) | experiment plan + prepared image; source-port experiment 2026-11-21: negative; W22 supersedes the mirror; LAN multi-port proven on the tested ports, WAN L3 verified, no bench items remain; the retained CFE reversal closed M2-A (vendor never populates the DDR flow cache) |
 | [incoming/multi-port-probe/](incoming/multi-port-probe/) | retained bench-only record: patch 066 (`luofu_switch.mirror_src_mask`) and its note; not part of the release line or upstream series | bench instrument (GPL-2.0-only patch); experiment run 2026-11-21, **negative**; retained as artifact |
 | [GPL-REQUEST.md](GPL-REQUEST.md) | GPLv2 §3 source-request record: status, artifact checklist, tracking table, follow-up letter | provenance (unanswered) |
 | [SELECTOR-0x21.md](SELECTOR-0x21.md) | reconstruction of the stock A/B boot-selector contract (env `bootflag`, SYSCTRL record cell, the project's `0x21` bench marker) | RE specification, host-only |
@@ -88,8 +95,9 @@ Additional status pages and retained reports:
 - [`../upstream/series-6.18/05-release-line.md`](../upstream/series-6.18/05-release-line.md) and
   [`../upstream/series-6.18/06-dts-series-dependency.md`](../upstream/series-6.18/06-dts-series-dependency.md) -
   the release line (include/exclude classification, canonical configuration, bench evidence; now
-  **53 patches / L0 64 files incl. W22 059-060**, manifest `619eb15a...`, W22 record in
-  section 7) and the explicit DTS-series dependency carried by DTS-0001.
+  **55 patches / L0 66 files incl. W22 059-060 and W23 066-067**, manifest `2bb7413e...`, W22/W23
+  records in sections 7 and `04-validation.md` sections 29-30) and the explicit DTS-series
+  dependency carried by DTS-0001 (unchanged - the W23 DTS delta is release-line only).
 - [`../upstream/series-6.18/07-dts-upstream-bindings.md`](../upstream/series-6.18/07-dts-upstream-bindings.md) -
   the board-DTS cleanup record: the hardware regression of the superseded active cleanup, the
   conservative comment-only cleanup, the boot-tested deltas and the closed blocker list (zero remain).
@@ -97,9 +105,10 @@ Additional status pages and retained reports:
   the **documentation-only upstream submission package** (RFC form): status/artifact checklist,
   one-page cover-email draft, explicit no-Tested-by policy and a file manifest. It now reflects
   the **zero-blocker** final state (flashinfo compatible pair boot-tested on image `6e9c54d0`)
-  and the current artifact hashes (DTS `381b2e8c...`; DTS-0001 `886f3ad0...`; DTB
-  `62574b11...` / pad `8d79794e...`). **The L2 review form/package is unchanged by W22**
-  (patches 059/060 are release-line only), while the release-line manifest is now `619eb15a...`.
+  and the current artifact hashes (DTS `381b2e8c...` for the pre-W23 node; DTS-0001 `886f3ad0...`; DTB
+  `62574b11...` / pad `8d79794e...`). **The L2 review form/package is unchanged by W22/W23**
+  (patches 059/060/066/067 are release-line only), while the release-line manifest is now
+  `2bb7413e...` (L0 66 / L1 55).
   Nothing has been sent anywhere; the manifest was regenerated for this curated tree.
 - [`../docs/incoming/upstream-blockers/00-INDEX.md`](../docs/incoming/upstream-blockers/00-INDEX.md) -
   the retained blocker-reduction documentation index (all blockers closed; maintainer-facing
